@@ -40,14 +40,14 @@ RadRay SDK 包由 fork 自带的 `utils/package_radray_sdk.py` 生成。各平�
 
 ## 本地 Linux x64 构建
 
-准备 CMake、Ninja、Clang/Clang++、LLD 和 Python 3.10+。DXC 源码需要包含 Linux RadRay 扩展工厂、
+准备 CMake、Ninja、GCC（`gcc` 和 `g++`）和 Python 3.10+。DXC 源码需要包含 Linux RadRay 扩展工厂、
 SDK 打包和 CMake 导出支持，并已检出对应的 Git 子模块。在 Linux 或 WSL2 中运行：
 
 ```bash
 bash build_linux_x64.sh --project-dir ~/src/DirectXShaderCompiler --parallel 8
 ```
 
-默认使用 fork 下的 `build-linux-x64/` 做增量 Release 构建，可用 `--build-dir`、`--config` 和
+默认使用 fork 下的 `build-linux-x64-gcc/` 做增量 Release 构建，可用 `--build-dir`、`--config` 和
 `--artifacts-dir` 指定目录或配置。脚本解压 SDK，用包内的 `dxc` 和通过 `find_package(RadRayDXC)`
 链接的程序检查扩展 ABI、编译 compute shader，并读取 DXIL、SPIR-V 和重复编译的元数据。
 验收通过后，脚本将 ZIP 写入 `artifacts/` 并打印 SHA256。同名 ZIP 已存在时保留原文件。

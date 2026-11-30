@@ -23,7 +23,7 @@ done
 case "$config" in Release|Debug|RelWithDebInfo|MinSizeRel) ;; *) echo "Unknown configuration: $config" >&2; exit 2 ;; esac
 
 project_dir=$(cd "$project_dir" && pwd)
-build_dir=${build_dir:-"$project_dir/build-linux-x64"}
+build_dir=${build_dir:-"$project_dir/build-linux-x64-gcc"}
 version=$(python3 - "$project_dir/CMakeLists.txt" <<'PY'
 import pathlib, re, sys
 text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
@@ -39,8 +39,8 @@ name="dxc-linux-x64-$version.zip"
 [[ ! -e "$artifacts_dir/$name" ]] || { echo "Asset already exists: $artifacts_dir/$name" >&2; exit 1; }
 
 cmake -S "$project_dir" -B "$build_dir" -G Ninja -C "$project_dir/cmake/caches/PredefinedParams.cmake" \
-    -DCMAKE_BUILD_TYPE="$config" -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
-    -DLLVM_USE_LINKER=lld -DLLVM_PARALLEL_LINK_JOBS=2 -DENABLE_SPIRV_CODEGEN=ON \
+    -DCMAKE_BUILD_TYPE="$config" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
+    -DLLVM_PARALLEL_LINK_JOBS=2 -DENABLE_SPIRV_CODEGEN=ON \
     -DLIBCLANG_BUILD_STATIC=OFF -DHLSL_INCLUDE_TESTS=OFF -DSPIRV_BUILD_TESTS=OFF \
     -DLLVM_INCLUDE_TESTS=OFF -DSPIRV_WERROR=OFF '-DCMAKE_INSTALL_RPATH=$ORIGIN/../lib'
 cmake --build "$build_dir" --config "$config" --target dxcompiler dxc dxildll --parallel "$parallel"
@@ -63,7 +63,7 @@ add_executable(wire_probe "${PROBE_SOURCE}")
 target_compile_features(wire_probe PRIVATE cxx_std_17)
 target_link_libraries(wire_probe PRIVATE RadRayDXC::Compiler)
 CMAKE
-cmake -S "$work/consumer" -B "$work/consumer-build" -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
+cmake -S "$work/consumer" -B "$work/consumer-build" -G Ninja -DCMAKE_CXX_COMPILER=g++ \
     -DSDK_PREFIX="$work/sdk" -DPROBE_SOURCE="$project_dir/utils/radray_wire_probe.cpp"
 cmake --build "$work/consumer-build" --target wire_probe
 env -u LD_LIBRARY_PATH "$work/consumer-build/wire_probe" \

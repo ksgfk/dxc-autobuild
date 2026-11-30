@@ -55,7 +55,7 @@ jobs:
       - name: Set up Linux build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang lld ninja-build
+          sudo apt-get install -y --no-install-recommends gcc g++ ninja-build
 
       - name: Build and verify the packaged SDK
         id: build
