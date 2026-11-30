@@ -1,0 +1,108 @@
+name: Build DXC Linux x64
+
+on:
+  workflow_dispatch:
+    inputs:
+      dxc_ref:
+        description: "DXC fork commit, branch or tag with Linux RadRay SDK support"
+        required: true
+        default: "d951e001251b151e5444f14b5dc57e4e221b51a2"
+        type: string
+      package_version:
+        description: "Package version declared by the selected fork"
+        required: true
+        default: "1.9.2609.radray.4"
+        type: string
+      publish:
+        description: "Also upload the verified SDK and manifest to the latest Release"
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      PACKAGE_VERSION: ${{ inputs.package_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out DXC fork and submodules
+        uses: actions/checkout@v4
+        with:
+          repository: ksgfk/DirectXShaderCompiler
+          ref: ${{ inputs.dxc_ref }}
+          path: dxc
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+
+      - name: Check source version and publication request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          check=(--version-only)
+          if [[ "$PUBLISH" == true ]]; then
+            check=(--repository "$GITHUB_REPOSITORY")
+          fi
+          python3 verify_release.py --source dxc --platform linux-x64 --version "$PACKAGE_VERSION" "${check[@]}"
+
+      - name: Set up Linux build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld ninja-build
+
+      - name: Build and verify the packaged SDK
+        id: build
+        run: bash build_linux_x64.sh --project-dir "$GITHUB_WORKSPACE/dxc" --parallel "$(nproc)"
+
+      - name: Write release manifest
+        env:
+          ARTIFACT_PATH: ${{ steps.build.outputs.artifact }}
+          DXC_REF: ${{ inputs.dxc_ref }}
+        run: |
+          base="$GITHUB_WORKSPACE/artifacts/dxc-linux-x64-$PACKAGE_VERSION"
+          test "$ARTIFACT_PATH" = "$base.zip"
+          test -s "$ARTIFACT_PATH"
+          jq -n \
+            --arg platform linux-x64 \
+            --arg package_version "$PACKAGE_VERSION" \
+            --arg dxc_ref "$DXC_REF" \
+            --arg dxc_commit "$(git -C dxc rev-parse HEAD)" \
+            --arg built_at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
+            --arg asset "$(basename "$ARTIFACT_PATH")" \
+            --arg sha256 "$(sha256sum "$ARTIFACT_PATH" | cut -d ' ' -f 1)" \
+            '{$platform, $package_version, $dxc_ref, $dxc_commit, $built_at, $asset, $sha256}' \
+            > "$base.manifest.json"
+
+      - name: Save verified SDK and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: dxc-linux-x64
+          path: artifacts/
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    needs: build
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dxc-linux-x64
+          path: artifacts
+      - name: Upload versioned assets to the rolling Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: |
+          base="artifacts/dxc-linux-x64-$PACKAGE_VERSION"
+          gh release upload latest "$base.zip" "$base.manifest.json" --repo "$GITHUB_REPOSITORY"
