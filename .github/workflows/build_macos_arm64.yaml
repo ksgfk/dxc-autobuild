@@ -6,12 +6,12 @@ on:
       dxc_ref:
         description: "DXC ref (commit/branch/tag)"
         required: true
-        default: "b7f344b3fd252ccfd9d237334df828d8f20de4b0"
+        default: "ab6ae370285377729311b07dda5342b9e912c2ea"
         type: string
       package_version:
         description: "Package version used in the uploaded file name"
         required: true
-        default: "1.9.2609.radray.4"
+        default: "1.9.2609.radray.5"
         type: string
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ksgfk/DirectXShaderCompiler
-          ref: ${{ inputs.dxc_ref || 'b7f344b3fd252ccfd9d237334df828d8f20de4b0' }}
+          ref: ${{ inputs.dxc_ref || 'ab6ae370285377729311b07dda5342b9e912c2ea' }}
           fetch-depth: 0
           submodules: true
           path: dxc

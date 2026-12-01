@@ -13,14 +13,14 @@ DXC 自动构建与发布（GitHub Actions）。
 在 GitHub 仓库页面进入 **Actions**，选择对应 workflow，点击 **Run workflow**，填写：
 
 - `dxc_ref`：`ksgfk/DirectXShaderCompiler` fork 上可检出的提交、分支或 tag。Windows 和 macOS 默认使用 `b7f344b3f`，Linux 默认使用带 Linux SDK 支持的 `d951e0012`。
-- `package_version`：写入包文件名的版本号（默认 `1.9.2609.radray.4`）。只允许字母、数字、`.`、`_`、`+` 和 `-`。
+- `package_version`：写入包文件名的版本号（默认 `1.9.2609.radray.5`）。只允许字母、数字、`.`、`_`、`+` 和 `-`。
 
 测试 Linux 构建时选择 **Build DXC Linux x64**，保留默认输入并点击 **Run workflow**。成功后可在该次运行的
 **Artifacts → dxc-linux-x64** 下载 SDK ZIP 与 SHA256 manifest。勾选 `publish` 会在验收通过后将同一份产物上传到 `latest` Release。
 
 ## 产物与发布行为
 
-- 构建脚本会生成带版本的平台 zip 包，例如 `dxc-windows-x64-1.9.2609.radray.4.zip` 和 `dxc-macos-arm64-1.9.2609.radray.4.zip`。
+- 构建脚本会生成带版本的平台 zip 包，例如 `dxc-windows-x64-1.9.2609.radray.5.zip` 和 `dxc-macos-arm64-1.9.2609.radray.5.zip`。
 - Windows、macOS 和勾选了 `publish` 的 Linux 工作流使用滚动 Release `latest`（标题为 `DXC Autobuild (Latest)`）。发布前该 Release 必须存在。
 - 同一版本、同一平台的 zip 和 manifest 不允许覆盖；构建前检查已有资产及源码版本，版本必须与 SDK 内部版本一致。不同版本保留在同一 Release 中。每个 zip 旁还会有同版本 manifest，记录版本、输入 ref、实际解析到的 DXC commit、构建时间与 SHA256。
 - Windows 和 macOS 工作流失败时会额外上传 Actions artifact 作为一天期的排障备份。
@@ -55,6 +55,6 @@ bash build_linux_x64.sh --project-dir ~/src/DirectXShaderCompiler --parallel 8
 ## 下载
 
 - 对外分发请从 GitHub **Releases** 页面下载 `latest` 中所需版本的资产；文件名中包含版本，因此可直接作为稳定下载路径的一部分，例如：
-  - `https://github.com/ksgfk/dxc-autobuild/releases/download/latest/dxc-windows-x64-1.9.2609.radray.4.zip`
-  - `https://github.com/ksgfk/dxc-autobuild/releases/download/latest/dxc-macos-arm64-1.9.2609.radray.4.zip`
+  - `https://github.com/ksgfk/dxc-autobuild/releases/download/latest/dxc-windows-x64-1.9.2609.radray.5.zip`
+  - `https://github.com/ksgfk/dxc-autobuild/releases/download/latest/dxc-macos-arm64-1.9.2609.radray.5.zip`
 - Linux CI 成功后也可以从对应的 Actions 运行下载测试包。

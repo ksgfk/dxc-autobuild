@@ -78,6 +78,10 @@ for target in 0 1; do
     grep -Eq "^  schema=$schema .* target=$target stageMask=0x4$" "$work/probe.log"
 done
 
+"$work/sdk/bin/dxc" -spirv -fspv-target-env=vulkan1.2 -T cs_6_0 -E CsMain \
+    "$project_dir/tools/clang/test/RadRay/ok_compute.hlsl" -Fo "$work/compute.spv"
+env -u LD_LIBRARY_PATH "$work/consumer-build/wire_probe" "$work/compute.spv" --import-compute
+
 ln -- "$work/$name" "$artifacts_dir/$name"
 sha256sum "$artifacts_dir/$name"
 if [[ -n ${GITHUB_OUTPUT:-} ]]; then

@@ -6,12 +6,12 @@ on:
       dxc_ref:
         description: "DXC fork commit, branch or tag with Linux RadRay SDK support"
         required: true
-        default: "d951e001251b151e5444f14b5dc57e4e221b51a2"
+        default: "ab6ae370285377729311b07dda5342b9e912c2ea"
         type: string
       package_version:
         description: "Package version declared by the selected fork"
         required: true
-        default: "1.9.2609.radray.4"
+        default: "1.9.2609.radray.5"
         type: string
       publish:
         description: "Also upload the verified SDK and manifest to the latest Release"
